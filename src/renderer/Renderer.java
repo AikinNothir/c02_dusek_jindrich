@@ -59,6 +59,57 @@ public class Renderer {
         return code;
     }
 
+    private Point3D[] clipLine(Point3D a, Point3D b) {
+
+        double tMin = 0;
+        double tMax = 1;
+
+        double[] fa = {
+                a.getX() + a.getW(), // Left
+                a.getW() - a.getX(), // Right
+                a.getY() + a.getW(), // Bottom
+                a.getW() - a.getY(), // Top
+                a.getZ(),            // Near
+                a.getW() - a.getZ()  // Far
+        };
+
+        double[] fb = {
+                b.getX() + b.getW(),
+                b.getW() - b.getX(),
+                b.getY() + b.getW(),
+                b.getW() - b.getY(),
+                b.getZ(),
+                b.getW() - b.getZ()
+        };
+
+        for (int i = 0; i < 6; i++) {
+
+            if (fa[i] < 0 && fb[i] < 0) {
+                return null;
+            }
+
+            if (fa[i] < 0 || fb[i] < 0) {
+
+                double t = fa[i] / (fa[i] - fb[i]);
+
+                if (fa[i] < 0) {
+                    tMin = Math.max(tMin, t);
+                } else {
+                    tMax = Math.min(tMax, t);
+                }
+            }
+        }
+
+        if (tMin > tMax) {
+            return null;
+        }
+
+        Point3D clippedA = interpolate(a, b, tMin);
+        Point3D clippedB = interpolate(a, b, tMax);
+
+        return new Point3D[]{clippedA, clippedB};
+    }
+
     public void render(Solid solid) {
         lineRasterizer.setColor(solid.getColor());
         for (int i = 0; i < solid.getIndexBuffer().size() - 1; i += 2) {
@@ -82,17 +133,19 @@ public class Renderer {
 //            pointA = pointA.mul(solid.getModel()).mul(view).mul(proj);
 //            pointB = pointB.mul(solid.getModel()).mul(view).mul(proj);
 
-            // Quick clipping
-            int codeA = getOutCode(pointA);
-            int codeB = getOutCode(pointB);
+            // Clipping
+            Point3D[] clippedLine = clipLine(pointA, pointB);
 
-            if ((codeA & codeB) != 0) {
+            if (clippedLine == null) {
                 continue;
             }
 
+            pointA = clippedLine[0];
+            pointB = clippedLine[1];
+
             // Dehomogenization
-            Vec3D vecA = pointA.mul(1 / pointA.getW()).ignoreW();
-            Vec3D vecB = pointB.mul(1 / pointB.getW()).ignoreW();
+            Vec3D vecA = pointA.dehomog().orElseThrow();
+            Vec3D vecB = pointB.dehomog().orElseThrow();
 
             // Transformace do okna obrazovky
             vecA = transformToWindow(vecA);
@@ -105,6 +158,10 @@ public class Renderer {
                     (int) Math.round(vecB.getY())
             );
         }
+    }
+
+    private Point3D interpolate(Point3D a, Point3D b, double t) {
+        return a.mul(1 - t).add(b.mul(t));
     }
 
     public Vec3D transformToWindow(Vec3D vec) {
