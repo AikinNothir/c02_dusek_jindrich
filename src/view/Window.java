@@ -9,12 +9,16 @@ public class Window extends JFrame {
 
     public Window(int width, int height) {
         setDefaultCloseOperation(EXIT_ON_CLOSE);
-        setTitle("KPGR1 2026/2027");
-        setVisible(true);
+        setTitle("Počítačová Grafika - Projekt 2");
+
+        setLayout(new BorderLayout());
 
         panel = new Panel(width, height);
-        add(panel);
+
+        add(panel, BorderLayout.CENTER);
         pack();
+        setLocationRelativeTo(null);
+        setVisible(true);
 
         panel.setFocusable(true);
         panel.grabFocus();
@@ -22,5 +26,11 @@ public class Window extends JFrame {
 
     public Panel getPanel() {
         return panel;
+    }
+
+    public void setToolbar(JPanel toolbar) {
+        add(toolbar, BorderLayout.NORTH);
+        revalidate();
+        repaint();
     }
 }
