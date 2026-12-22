@@ -26,8 +26,7 @@ public class Controller3D {
 
     private Renderer renderer;
     private Solid axisX, axisY, axisZ, arrow;
-    private Solid cube;
-    private Solid d20;
+    private Solid d20, cube, torusKnot;
 
     private float angle = 0;
 
@@ -62,7 +61,11 @@ public class Controller3D {
         arrow = new Arrow();
         cube = new Cube();
         d20 = new D20();
+        torusKnot = new TorusKnot();
 
+        cube.setModel(new Mat4Transl(-2,0,0));
+        d20.setModel(new Mat4Scale(0.4).mul(new Mat4Transl(2,0,0)));
+        torusKnot.setModel(new Mat4Scale(0.2).mul(new Mat4Transl(4,0,0)));
 
         initListeners();
         drawScene();
@@ -110,6 +113,7 @@ public class Controller3D {
         renderer.render(arrow);
         renderer.render(cube);
         renderer.render(d20);
+        renderer.render(torusKnot);
 
         panel.repaint();
     }
