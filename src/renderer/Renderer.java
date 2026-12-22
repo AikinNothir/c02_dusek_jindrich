@@ -11,6 +11,13 @@ public class Renderer {
     private int height;
     private LineRasterizer lineRasterizer;
 
+    private static final int LEFT   = 1;
+    private static final int RIGHT  = 2;
+    private static final int BOTTOM = 4;
+    private static final int TOP    = 8;
+    private static final int NEAR   = 16;
+    private static final int FAR    = 32;
+
     private Mat4 view;
     private Mat4 proj;
 
@@ -20,6 +27,36 @@ public class Renderer {
         this.lineRasterizer = lineRasterizer;
         this.view = view;
         this.proj = proj;
+    }
+
+    private int getOutCode(Point3D point) {
+        int code = 0;
+
+        double x = point.getX();
+        double y = point.getY();
+        double z = point.getZ();
+        double w = point.getW();
+
+        if (x < -w) {
+            code |= LEFT;
+        }
+        if (x > w) {
+            code |= RIGHT;
+        }
+        if (y < -w) {
+            code |= BOTTOM;
+        }
+        if (y > w) {
+            code |= TOP;
+        }
+        if (z < 0) {
+            code |= NEAR;
+        }
+        if (z > w) {
+            code |= FAR;
+        }
+
+        return code;
     }
 
     public void render(Solid solid) {
@@ -45,9 +82,15 @@ public class Renderer {
 //            pointA = pointA.mul(solid.getModel()).mul(view).mul(proj);
 //            pointB = pointB.mul(solid.getModel()).mul(view).mul(proj);
 
-            // TODO: Ořezání
+            // Quick clipping
+            int codeA = getOutCode(pointA);
+            int codeB = getOutCode(pointB);
 
-            // Dehomogenizace
+            if ((codeA & codeB) != 0) {
+                continue;
+            }
+
+            // Dehomogenization
             Vec3D vecA = pointA.mul(1 / pointA.getW()).ignoreW();
             Vec3D vecB = pointB.mul(1 / pointB.getW()).ignoreW();
 
