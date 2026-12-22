@@ -193,7 +193,7 @@ public class Controller3D {
         lastMouseX = e.getX();
         lastMouseY = e.getY();
 
-        camera = camera.addAzimuth(deltaX * MOUSE_SENSITIVITY);
+        camera = camera.addAzimuth(-deltaX * MOUSE_SENSITIVITY);
         camera = camera.addZenith(-deltaY * MOUSE_SENSITIVITY);
 
         renderer.setView(camera.getViewMatrix());
