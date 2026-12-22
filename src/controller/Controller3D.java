@@ -43,7 +43,7 @@ public class Controller3D {
         this.proj = new Mat4PerspRH(
                 Math.toRadians(90),
                 panel.getRaster().getHeight() / (double) panel.getRaster().getWidth(),
-                0.1,
+                0.01,
                 100
         );
 
@@ -86,16 +86,16 @@ public class Controller3D {
                 }
 
                 if(e.getKeyCode() == KeyEvent.VK_W)
-                    camera = camera.forward(0.5);
+                    camera = camera.forward(0.1);
 
                 if(e.getKeyCode() == KeyEvent.VK_A)
-                    camera = camera.left(0.5);
+                    camera = camera.left(0.1);
 
                 if(e.getKeyCode() == KeyEvent.VK_S)
-                    camera = camera.backward(0.5);
+                    camera = camera.backward(0.1);
 
                 if(e.getKeyCode() == KeyEvent.VK_D)
-                    camera = camera.right(0.5);
+                    camera = camera.right(0.1);
 
                 renderer.setView(camera.getViewMatrix());
 
