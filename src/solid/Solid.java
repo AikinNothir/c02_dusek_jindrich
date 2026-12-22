@@ -34,4 +34,9 @@ public abstract class Solid {
     public Col getColor() {
         return color;
     }
+
+    protected void addEdge(int a, int b) {
+        indexBuffer.add(a);
+        indexBuffer.add(b);
+    }
 }

@@ -27,6 +27,7 @@ public class Controller3D {
     private Renderer renderer;
     private Solid axisX, axisY, axisZ, arrow;
     private Solid cube;
+    private Solid d20;
 
     private float angle = 0;
 
@@ -60,6 +61,7 @@ public class Controller3D {
         axisZ = new AxisZ();
         arrow = new Arrow();
         cube = new Cube();
+        d20 = new D20();
 
 
         initListeners();
@@ -107,6 +109,7 @@ public class Controller3D {
         renderer.render(axisZ);
         renderer.render(arrow);
         renderer.render(cube);
+        renderer.render(d20);
 
         panel.repaint();
     }
