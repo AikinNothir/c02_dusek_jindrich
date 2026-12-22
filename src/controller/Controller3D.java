@@ -26,6 +26,7 @@ public class Controller3D {
 
     private Renderer renderer;
     private Solid axisX, axisY, axisZ, arrow;
+    private Solid cube;
 
     private float angle = 0;
 
@@ -58,6 +59,7 @@ public class Controller3D {
         axisY = new AxisY();
         axisZ = new AxisZ();
         arrow = new Arrow();
+        cube = new Cube();
 
 
         initListeners();
@@ -104,6 +106,7 @@ public class Controller3D {
         renderer.render(axisY);
         renderer.render(axisZ);
         renderer.render(arrow);
+        renderer.render(cube);
 
         panel.repaint();
     }
