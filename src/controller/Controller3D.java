@@ -12,10 +12,10 @@ import solid.*;
 import transform.*;
 import view.Panel;
 
-import java.awt.event.KeyAdapter;
-import java.awt.event.KeyEvent;
-import java.awt.event.MouseAdapter;
-import java.awt.event.MouseEvent;
+import java.awt.event.*;
+import java.util.HashSet;
+import java.util.Set;
+import javax.swing.Timer;
 
 public class Controller3D {
     private final Panel panel;
@@ -27,6 +27,15 @@ public class Controller3D {
     private Renderer renderer;
     private Solid axisX, axisY, axisZ, arrow;
     private Solid d20, cube, torusKnot, bezierCurve;
+
+    private final Set<Integer> pressedKeys = new HashSet<>();
+    private Timer movementTimer;
+    private int lastMouseX;
+    private int lastMouseY;
+    private boolean mouseInitialized = false;
+
+    private static final double MOVE_SPEED = 0.2;
+    private static final double MOUSE_SENSITIVITY = 0.005;
 
     private float angle = 0;
 
@@ -66,53 +75,129 @@ public class Controller3D {
 
         cube.setModel(
                 new Mat4RotX(Math.toRadians(25))
-                        .mul(new Mat4RotY(Math.toRadians(35)))
-                        .mul(new Mat4Transl(-2, 0, 0))
+                    .mul(new Mat4RotY(Math.toRadians(35)))
+                    .mul(new Mat4Transl(-2, 0, 0))
         );
 
         d20.setModel(
                 new Mat4RotZ(Math.toRadians(30))
-                        .mul(new Mat4Scale(0.4))
-                        .mul(new Mat4Transl(2, 0, 0))
+                    .mul(new Mat4Scale(0.4))
+                    .mul(new Mat4Transl(2, 0, 0))
         );
         torusKnot.setModel(new Mat4Scale(0.2).mul(new Mat4Transl(4,0,0)));
-        bezierCurve.setModel(new Mat4RotX(Math.toRadians(90)).mul(new Mat4RotY(Math.toRadians(90)).mul(new Mat4Transl(6,0,0))));
+        bezierCurve.setModel(
+                new Mat4RotX(Math.toRadians(90))
+                    .mul(new Mat4RotY(Math.toRadians(90))
+                    .mul(new Mat4Transl(6,0,0))));
 
         initListeners();
         drawScene();
     }
 
     private void initListeners() {
+        panel.setFocusable(true);
 
         panel.addKeyListener(new KeyAdapter() {
             @Override
             public void keyPressed(KeyEvent e) {
+                int key = e.getKeyCode();
 
-                if(e.getKeyCode() == KeyEvent.VK_R) {
-                    angle += 15f;
-                    Mat4 model = new Mat4Transl(-0.5, 0, 0);
-                     model = model.mul(new Mat4RotZ(Math.toRadians(angle)));
-                     model = model.mul(new Mat4Transl(0.5, 0, 0));
-                    arrow.setModel(model);
-                }
+                // Adding pressed keys to
+                pressedKeys.add(key);
+            }
 
-                if(e.getKeyCode() == KeyEvent.VK_W)
-                    camera = camera.forward(0.08);
+            @Override
+            public void keyReleased(KeyEvent e) {
+                pressedKeys.remove(e.getKeyCode());
+            }
+        });
 
-                if(e.getKeyCode() == KeyEvent.VK_A)
-                    camera = camera.left(0.08);
+        // Continual camera movement with multiple keys pressed together
+        movementTimer = new Timer(16, e -> {
+            boolean moved = false;
 
-                if(e.getKeyCode() == KeyEvent.VK_S)
-                    camera = camera.backward(0.08);
+            if (pressedKeys.contains(KeyEvent.VK_W)) {
+                camera = camera.forward(MOVE_SPEED);
+                moved = true;
+            }
 
-                if(e.getKeyCode() == KeyEvent.VK_D)
-                    camera = camera.right(0.08);
+            if (pressedKeys.contains(KeyEvent.VK_S)) {
+                camera = camera.backward(MOVE_SPEED);
+                moved = true;
+            }
 
+            if (pressedKeys.contains(KeyEvent.VK_A)) {
+                camera = camera.left(MOVE_SPEED);
+                moved = true;
+            }
+
+            if (pressedKeys.contains(KeyEvent.VK_D)) {
+                camera = camera.right(MOVE_SPEED);
+                moved = true;
+            }
+
+            if (pressedKeys.contains(KeyEvent.VK_SHIFT)) {
+                camera = camera.up(MOVE_SPEED);
+                moved = true;
+            }
+
+            if (pressedKeys.contains(KeyEvent.VK_CONTROL)) {
+                camera = camera.down(MOVE_SPEED);
+                moved = true;
+            }
+
+            if (moved) {
                 renderer.setView(camera.getViewMatrix());
-
                 drawScene();
             }
         });
+
+        movementTimer.start();
+
+        // Camera mouse control
+        panel.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                panel.requestFocusInWindow();
+
+                lastMouseX = e.getX();
+                lastMouseY = e.getY();
+                mouseInitialized = true;
+            }
+        });
+
+        panel.addMouseMotionListener(new MouseMotionAdapter() {
+            @Override
+            public void mouseMoved(MouseEvent e) {
+                handleMouseLook(e);
+            }
+
+            @Override
+            public void mouseDragged(MouseEvent e) {
+                handleMouseLook(e);
+            }
+        });
+    }
+
+    private void handleMouseLook(MouseEvent e) {
+        if (!mouseInitialized) {
+            lastMouseX = e.getX();
+            lastMouseY = e.getY();
+            mouseInitialized = true;
+            return;
+        }
+
+        int deltaX = e.getX() - lastMouseX;
+        int deltaY = e.getY() - lastMouseY;
+
+        lastMouseX = e.getX();
+        lastMouseY = e.getY();
+
+        camera = camera.addAzimuth(deltaX * MOUSE_SENSITIVITY);
+        camera = camera.addZenith(-deltaY * MOUSE_SENSITIVITY);
+
+        renderer.setView(camera.getViewMatrix());
+        drawScene();
     }
 
     private void drawScene() {
