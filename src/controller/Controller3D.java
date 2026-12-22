@@ -146,6 +146,16 @@ public class Controller3D {
                 moved = true;
             }
 
+            if (pressedKeys.contains(KeyEvent.VK_Q)) {
+                camera = camera.addAzimuth(-0.03);
+                moved = true;
+            }
+
+            if (pressedKeys.contains(KeyEvent.VK_E)) {
+                camera = camera.addAzimuth(0.03);
+                moved = true;
+            }
+
             if (moved) {
                 renderer.setView(camera.getViewMatrix());
                 drawScene();
