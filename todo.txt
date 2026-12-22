@@ -1,0 +1,8 @@
+1. Solid - vertex buffer, index buffer
+2. Modelovací tranformace = model space -> world space
+3. Nastavit kameru - pohledová transformace = world space -> view space
+4. Projekční transformace = view space -> clip space
+5. Ořezání
+6. Dehomogenizace
+7. Transformace do okna obrazovky
+8. Rasterizace
