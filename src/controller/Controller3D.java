@@ -26,7 +26,7 @@ public class Controller3D {
 
     private Renderer renderer;
     private Solid axisX, axisY, axisZ, arrow;
-    private Solid d20, cube, torusKnot;
+    private Solid d20, cube, torusKnot, bezierCurve;
 
     private float angle = 0;
 
@@ -62,10 +62,21 @@ public class Controller3D {
         cube = new Cube();
         d20 = new D20();
         torusKnot = new TorusKnot();
+        bezierCurve = new BezierCurve();
 
-        cube.setModel(new Mat4Transl(-2,0,0));
-        d20.setModel(new Mat4Scale(0.4).mul(new Mat4Transl(2,0,0)));
+        cube.setModel(
+                new Mat4RotX(Math.toRadians(25))
+                        .mul(new Mat4RotY(Math.toRadians(35)))
+                        .mul(new Mat4Transl(-2, 0, 0))
+        );
+
+        d20.setModel(
+                new Mat4RotZ(Math.toRadians(30))
+                        .mul(new Mat4Scale(0.4))
+                        .mul(new Mat4Transl(2, 0, 0))
+        );
         torusKnot.setModel(new Mat4Scale(0.2).mul(new Mat4Transl(4,0,0)));
+        bezierCurve.setModel(new Mat4RotX(Math.toRadians(90)).mul(new Mat4RotY(Math.toRadians(90)).mul(new Mat4Transl(6,0,0))));
 
         initListeners();
         drawScene();
@@ -86,16 +97,16 @@ public class Controller3D {
                 }
 
                 if(e.getKeyCode() == KeyEvent.VK_W)
-                    camera = camera.forward(0.1);
+                    camera = camera.forward(0.08);
 
                 if(e.getKeyCode() == KeyEvent.VK_A)
-                    camera = camera.left(0.1);
+                    camera = camera.left(0.08);
 
                 if(e.getKeyCode() == KeyEvent.VK_S)
-                    camera = camera.backward(0.1);
+                    camera = camera.backward(0.08);
 
                 if(e.getKeyCode() == KeyEvent.VK_D)
-                    camera = camera.right(0.1);
+                    camera = camera.right(0.08);
 
                 renderer.setView(camera.getViewMatrix());
 
@@ -114,6 +125,7 @@ public class Controller3D {
         renderer.render(cube);
         renderer.render(d20);
         renderer.render(torusKnot);
+        renderer.render(bezierCurve);
 
         panel.repaint();
     }
