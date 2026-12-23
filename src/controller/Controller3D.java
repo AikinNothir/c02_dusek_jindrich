@@ -196,7 +196,7 @@ public class Controller3D {
     private JPanel createToolbar() {
         JPanel toolbar = new JPanel(new FlowLayout(FlowLayout.LEFT));
 
-        JLabel viewLabel = new JLabel("Type of view:");
+        JLabel viewLabel = new JLabel("Projection:");
         JButton perspectiveButton = new JButton("Perspective");
         JButton orthoButton = new JButton("Orthographic");
 
