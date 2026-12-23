@@ -1,16 +1,13 @@
 package controller;
 
-
-import model.Line;
-import model.Point2D;
-import model.Polygon;
 import rasterize.LineRasterizer;
 import rasterize.LineRasterizerGraphics;
-import rasterize.PolygonRasterizer;
 import renderer.Renderer;
 import solid.*;
 import transform.*;
 import view.Panel;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
 
 import java.awt.event.*;
 import java.util.HashSet;
@@ -31,6 +28,7 @@ public class Controller3D {
     private Renderer renderer;
     private Solid axisX, axisY, axisZ, arrow;
     private Solid d20, cube, torusKnot, bezierCurve;
+    private Solid selectedSolid;
 
     private final Set<Integer> pressedKeys = new HashSet<>();
     private Timer movementTimer;
@@ -76,6 +74,7 @@ public class Controller3D {
         d20 = new D20();
         torusKnot = new TorusKnot();
         bezierCurve = new BezierCurve();
+        selectedSolid = cube;
 
         cube.setModel(
                 new Mat4RotX(Math.toRadians(25))
@@ -197,8 +196,44 @@ public class Controller3D {
     private JPanel createToolbar() {
         JPanel toolbar = new JPanel(new FlowLayout(FlowLayout.LEFT));
 
+        JLabel viewLabel = new JLabel("Type of view:");
         JButton perspectiveButton = new JButton("Perspective");
-        JButton orthoButton = new JButton("Ortographic");
+        JButton orthoButton = new JButton("Orthographic");
+
+        JLabel objectLabel = new JLabel("Selected object:");
+
+        String[] objects = {
+                "Cube",
+                "D20",
+                "Torus Knot",
+                "Bezier Curve"
+        };
+
+        JComboBox<String> objectSelector = new JComboBox<>(objects);
+
+        objectSelector.addActionListener(e -> {
+            String selectedObject = (String) objectSelector.getSelectedItem();
+
+            switch (selectedObject) {
+                case "Cube":
+                    selectedSolid = cube;
+                    break;
+
+                case "D20":
+                    selectedSolid = d20;
+                    break;
+
+                case "Torus Knot":
+                    selectedSolid = torusKnot;
+                    break;
+
+                case "Bezier Curve":
+                    selectedSolid = bezierCurve;
+                    break;
+            }
+
+            panel.requestFocusInWindow();
+        });
 
         perspectiveButton.addActionListener(e -> {
             setPerspectiveProjection();
@@ -210,8 +245,11 @@ public class Controller3D {
             panel.requestFocusInWindow();
         });
 
+        toolbar.add(viewLabel);
         toolbar.add(perspectiveButton);
         toolbar.add(orthoButton);
+        toolbar.add(objectLabel);
+        toolbar.add(objectSelector);
 
         return toolbar;
     }
