@@ -16,6 +16,10 @@ import java.awt.event.*;
 import java.util.HashSet;
 import java.util.Set;
 import javax.swing.Timer;
+import javax.swing.JButton;
+import javax.swing.JPanel;
+import java.awt.FlowLayout;
+import view.Window;
 
 public class Controller3D {
     private final Panel panel;
@@ -39,7 +43,7 @@ public class Controller3D {
 
     private float angle = 0;
 
-    public Controller3D(Panel panel) {
+    public Controller3D(Panel panel, Window window) {
         this.panel = panel;
         this.lineRasterizer = new LineRasterizerGraphics(panel.getRaster());
 
@@ -91,6 +95,7 @@ public class Controller3D {
                     .mul(new Mat4Transl(6,0,0))));
 
         initListeners();
+        window.setToolbar(createToolbar());
         drawScene();
     }
 
@@ -187,6 +192,61 @@ public class Controller3D {
                 handleMouseLook(e);
             }
         });
+    }
+
+    private JPanel createToolbar() {
+        JPanel toolbar = new JPanel(new FlowLayout(FlowLayout.LEFT));
+
+        JButton perspectiveButton = new JButton("Perspective");
+        JButton orthoButton = new JButton("Pravoúhlá");
+
+        perspectiveButton.addActionListener(e -> {
+            setPerspectiveProjection();
+            panel.requestFocusInWindow();
+        });
+
+        orthoButton.addActionListener(e -> {
+            setOrthographicProjection();
+            panel.requestFocusInWindow();
+        });
+
+        toolbar.add(perspectiveButton);
+        toolbar.add(orthoButton);
+
+        return toolbar;
+    }
+
+    private void setPerspectiveProjection() {
+        double aspectRatio = panel.getRaster().getHeight()
+                / (double) panel.getRaster().getWidth();
+
+        proj = new Mat4PerspRH(
+                Math.toRadians(90),
+                aspectRatio,
+                0.01,
+                100
+        );
+
+        renderer.setProj(proj);
+        drawScene();
+    }
+
+    private void setOrthographicProjection() {
+        double aspectRatio = panel.getRaster().getWidth()
+                / (double) panel.getRaster().getHeight();
+
+        double height = 8.0;
+        double width = height * aspectRatio;
+
+        proj = new Mat4OrthoRH(
+                width,
+                height,
+                0.01,
+                100
+        );
+
+        renderer.setProj(proj);
+        drawScene();
     }
 
     private void handleMouseLook(MouseEvent e) {
