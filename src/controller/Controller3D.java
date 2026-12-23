@@ -198,7 +198,7 @@ public class Controller3D {
         JPanel toolbar = new JPanel(new FlowLayout(FlowLayout.LEFT));
 
         JButton perspectiveButton = new JButton("Perspective");
-        JButton orthoButton = new JButton("Pravoúhlá");
+        JButton orthoButton = new JButton("Ortographic");
 
         perspectiveButton.addActionListener(e -> {
             setPerspectiveProjection();
