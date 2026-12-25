@@ -370,6 +370,7 @@ public class Controller3D {
 
         renderer.setView(camera.getViewMatrix());
         drawScene();
+        centerMouse();
     }
 
     //sets controling camera to enabled and hides cursor and then keeps it in the middle of the screen
