@@ -104,22 +104,10 @@ public class Controller3D {
         bezierCurve = new BezierCurve();
         selectedSolid = cube;
 
-        cube.setModel(
-                new Mat4RotX(Math.toRadians(25))
-                    .mul(new Mat4RotY(Math.toRadians(35)))
-                    .mul(new Mat4Transl(-2, 0, 0))
-        );
-
-        d20.setModel(
-                new Mat4RotZ(Math.toRadians(30))
-                    .mul(new Mat4Scale(0.4))
-                    .mul(new Mat4Transl(2, 0, 0))
-        );
+        cube.setModel(new Mat4Transl(-2, 0, 0));
+        d20.setModel(new Mat4Transl(2, 0, 0).mul(new Mat4Scale(0.4)));
         torusKnot.setModel(new Mat4Scale(0.2).mul(new Mat4Transl(4,0,0)));
-        bezierCurve.setModel(
-                new Mat4RotX(Math.toRadians(90))
-                    .mul(new Mat4RotY(Math.toRadians(90))
-                    .mul(new Mat4Transl(6,0,0))));
+        bezierCurve.setModel(new Mat4Transl(6,0,0));
 
         initListeners();
         window.setToolbar(createToolbar());
