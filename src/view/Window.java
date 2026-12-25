@@ -14,8 +14,8 @@ public class Window extends JFrame {
         setLayout(new BorderLayout());
 
         panel = new Panel(width, height);
-
         add(panel, BorderLayout.CENTER);
+
         pack();
         setLocationRelativeTo(null);
         setVisible(true);

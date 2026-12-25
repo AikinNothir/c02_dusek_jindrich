@@ -1,0 +1,62 @@
+package view;
+
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JPanel;
+import java.awt.FlowLayout;
+
+public class Toolbar extends JPanel {
+
+    private final JButton perspectiveButton;
+    private final JButton orthoButton;
+    private final JButton cameraControlsButton;
+
+    private final JComboBox<String> objectSelector;
+
+    public Toolbar() {
+        setLayout(new FlowLayout(FlowLayout.LEFT));
+
+        // Projection controls
+        add(new JLabel("Projection:"));
+
+        perspectiveButton = new JButton("Perspective");
+        orthoButton = new JButton("Orthographic");
+
+        add(perspectiveButton);
+        add(orthoButton);
+
+        // Object selection
+        add(new JLabel("Selected object:"));
+
+        String[] objects = {
+                "Cube",
+                "D20",
+                "Torus Knot",
+                "Bezier Curve"
+        };
+
+        objectSelector = new JComboBox<>(objects);
+        add(objectSelector);
+
+        // Camera controls
+        cameraControlsButton = new JButton("Enable Camera Controls");
+        add(cameraControlsButton);
+    }
+
+    public JButton getPerspectiveButton() {
+        return perspectiveButton;
+    }
+
+    public JButton getOrthoButton() {
+        return orthoButton;
+    }
+
+    public JButton getCameraControlsButton() {
+        return cameraControlsButton;
+    }
+
+    public JComboBox<String> getObjectSelector() {
+        return objectSelector;
+    }
+}

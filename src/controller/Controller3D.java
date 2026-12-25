@@ -6,24 +6,22 @@ import renderer.Renderer;
 import solid.*;
 import transform.*;
 import view.Panel;
-import javax.swing.JComboBox;
-import javax.swing.JLabel;
+import view.Toolbar;
 
 import java.awt.event.*;
-import java.util.HashSet;
-import java.util.Set;
-import javax.swing.Timer;
-import javax.swing.JButton;
-import javax.swing.JPanel;
-import java.awt.FlowLayout;
-import view.Window;
-
 import java.awt.Cursor;
 import java.awt.Point;
 import java.awt.Robot;
 import java.awt.Toolkit;
 import java.awt.image.BufferedImage;
+import javax.swing.JButton;
 import javax.swing.SwingUtilities;
+import javax.swing.Timer;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
+import view.Window;
 
 public class Controller3D {
     private final Panel panel;
@@ -36,6 +34,7 @@ public class Controller3D {
     private Solid axisX, axisY, axisZ, arrow;
     private Solid d20, cube, torusKnot, bezierCurve;
     private Solid selectedSolid;
+    private final Map<Solid, TransformState> transformStates = new HashMap<>();
 
     private final Set<Integer> pressedKeys = new HashSet<>();
     private Timer movementTimer;
@@ -104,10 +103,29 @@ public class Controller3D {
         bezierCurve = new BezierCurve();
         selectedSolid = cube;
 
-        cube.setModel(new Mat4Transl(-2, 0, 0));
-        d20.setModel(new Mat4Transl(2, 0, 0).mul(new Mat4Scale(0.4)));
-        torusKnot.setModel(new Mat4Scale(0.2).mul(new Mat4Transl(4,0,0)));
-        bezierCurve.setModel(new Mat4Transl(6,0,0));
+        registerTransform(cube,
+                -2, 0, 0,
+                25, 35, 0,
+                1, 1, 1
+        );
+
+        registerTransform(d20,
+                2, 0, 0,
+                0, 0, 30,
+                0.4, 0.4, 0.4
+        );
+
+        registerTransform(torusKnot,
+                4, 0, 0,
+                0, 0, 0,
+                0.2, 0.2, 0.2
+        );
+
+        registerTransform(bezierCurve,
+                6, 0, 0,
+                90, 90, 0,
+                1, 1, 1
+        );
 
         initListeners();
         window.setToolbar(createToolbar());
@@ -218,26 +236,14 @@ public class Controller3D {
         });
     }
 
-    private JPanel createToolbar() {
-        JPanel toolbar = new JPanel(new FlowLayout(FlowLayout.LEFT));
 
-        JLabel viewLabel = new JLabel("Projection:");
-        JButton perspectiveButton = new JButton("Perspective");
-        JButton orthoButton = new JButton("Orthographic");
+    private Toolbar createToolbar() {
+        Toolbar toolbar = new Toolbar();
 
-        JLabel objectLabel = new JLabel("Selected object:");
-
-        String[] objects = {
-                "Cube",
-                "D20",
-                "Torus Knot",
-                "Bezier Curve"
-        };
-
-        JComboBox<String> objectSelector = new JComboBox<>(objects);
-
-        objectSelector.addActionListener(e -> {
-            String selectedObject = (String) objectSelector.getSelectedItem();
+        // Object selection
+        toolbar.getObjectSelector().addActionListener(e -> {
+            String selectedObject =
+                    (String) toolbar.getObjectSelector().getSelectedItem();
 
             switch (selectedObject) {
                 case "Cube":
@@ -260,40 +266,35 @@ public class Controller3D {
             panel.requestFocusInWindow();
         });
 
-        perspectiveButton.addActionListener(e -> {
+        // Projection controls
+        toolbar.getPerspectiveButton().addActionListener(e -> {
             setPerspectiveProjection();
             panel.requestFocusInWindow();
         });
 
-        orthoButton.addActionListener(e -> {
+        toolbar.getOrthoButton().addActionListener(e -> {
             setOrthographicProjection();
             panel.requestFocusInWindow();
         });
 
-        //enable/disable button
-        cameraControlsButton = new JButton("Enable Camera Controls");
+        // Camera controls
+        cameraControlsButton = toolbar.getCameraControlsButton();
 
-        //camera controlling ON/OFF with swtiching text
         cameraControlsButton.addActionListener(e -> {
             boolean enabled = !cameraControlsEnabled;
 
             setCameraControlsEnabled(enabled);
 
             cameraControlsButton.setText(
-                    enabled ? "Disable Camera Controls (ESC)" : "Enable Camera Controls"
+                    enabled
+                            ? "Disable Camera Controls (ESC)"
+                            : "Enable Camera Controls"
             );
         });
 
-
-        toolbar.add(viewLabel);
-        toolbar.add(perspectiveButton);
-        toolbar.add(orthoButton);
-        toolbar.add(objectLabel);
-        toolbar.add(objectSelector);
-        toolbar.add(cameraControlsButton);
-
         return toolbar;
     }
+
 
     private void setPerspectiveProjection() {
         double aspectRatio = panel.getRaster().getHeight()
@@ -406,5 +407,36 @@ public class Controller3D {
         renderer.render(bezierCurve);
 
         panel.repaint();
+    }
+
+    private void registerTransform(
+            Solid solid,
+            double x, double y, double z,
+            double rotationX, double rotationY, double rotationZ,
+            double scaleX, double scaleY, double scaleZ
+    ) {
+        TransformState state = new TransformState(
+                x, y, z,
+                rotationX, rotationY, rotationZ,
+                scaleX, scaleY, scaleZ
+        );
+
+        transformStates.put(solid, state);
+        solid.setModel(state.toMatrix());
+    }
+
+    private TransformState getSelectedTransform() {
+        return transformStates.get(selectedSolid);
+    }
+
+    private void applySelectedTransform() {
+        TransformState state = getSelectedTransform();
+
+        if (state == null) {
+            return;
+        }
+
+        selectedSolid.setModel(state.toMatrix());
+        drawScene();
     }
 }
