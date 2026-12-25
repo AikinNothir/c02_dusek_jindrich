@@ -18,6 +18,16 @@ import javax.swing.JPanel;
 import java.awt.FlowLayout;
 import view.Window;
 
+import java.awt.Cursor;
+import java.awt.Point;
+import java.awt.Robot;
+import java.awt.Toolkit;
+import java.awt.image.BufferedImage;
+import java.awt.GraphicsEnvironment;
+import java.awt.MouseInfo;
+import java.awt.PointerInfo;
+import javax.swing.SwingUtilities;
+
 public class Controller3D {
     private final Panel panel;
     private LineRasterizer lineRasterizer;
@@ -39,10 +49,34 @@ public class Controller3D {
     private static final double MOVE_SPEED = 0.2;
     private static final double MOUSE_SENSITIVITY = 0.005;
 
+    private boolean cameraControlsEnabled = false;
+    private Robot robot;
+    private Cursor defaultCursor;
+    private Cursor invisibleCursor;
+    private JButton cameraControlsButton;
+
     private float angle = 0;
 
     public Controller3D(Panel panel, Window window) {
         this.panel = panel;
+        defaultCursor = panel.getCursor();
+
+        try {
+            robot = new Robot();
+        } catch (java.awt.AWTException e) {
+            System.err.println("Unable to initialize mouse control: " + e.getMessage());
+        }
+
+        BufferedImage cursorImage = new BufferedImage(
+                16, 16, BufferedImage.TYPE_INT_ARGB
+        );
+
+        invisibleCursor = Toolkit.getDefaultToolkit().createCustomCursor(
+                cursorImage,
+                new Point(0, 0),
+                "invisibleCursor"
+        );
+
         this.lineRasterizer = new LineRasterizerGraphics(panel.getRaster());
 
         this.camera = new Camera()
@@ -102,12 +136,19 @@ public class Controller3D {
         panel.setFocusable(true);
 
         panel.addKeyListener(new KeyAdapter() {
+            //if ESC is pressed, controling the camera is set to false otherwise camera
+            // is controlled as usual (in previous versions)
             @Override
             public void keyPressed(KeyEvent e) {
-                int key = e.getKeyCode();
+                if (e.getKeyCode() == KeyEvent.VK_ESCAPE) {
+                    setCameraControlsEnabled(false);
+                    cameraControlsButton.setText("Enable Camera Controls");
+                    return;
+                }
 
-                // Adding pressed keys to
-                pressedKeys.add(key);
+                if (cameraControlsEnabled) {
+                    pressedKeys.add(e.getKeyCode());
+                }
             }
 
             @Override
@@ -118,6 +159,9 @@ public class Controller3D {
 
         // Continual camera movement with multiple keys pressed together
         movementTimer = new Timer(16, e -> {
+            if(!cameraControlsEnabled) {
+                return;
+            }
             boolean moved = false;
 
             if (pressedKeys.contains(KeyEvent.VK_W)) {
@@ -245,11 +289,27 @@ public class Controller3D {
             panel.requestFocusInWindow();
         });
 
+        //enable/disable button
+        cameraControlsButton = new JButton("Enable Camera Controls");
+
+        //camera controlling ON/OFF with swtiching text
+        cameraControlsButton.addActionListener(e -> {
+            boolean enabled = !cameraControlsEnabled;
+
+            setCameraControlsEnabled(enabled);
+
+            cameraControlsButton.setText(
+                    enabled ? "Disable Camera Controls (ESC)" : "Enable Camera Controls"
+            );
+        });
+
+
         toolbar.add(viewLabel);
         toolbar.add(perspectiveButton);
         toolbar.add(orthoButton);
         toolbar.add(objectLabel);
         toolbar.add(objectSelector);
+        toolbar.add(cameraControlsButton);
 
         return toolbar;
     }
@@ -287,7 +347,11 @@ public class Controller3D {
         drawScene();
     }
 
+    //looking with mouse
     private void handleMouseLook(MouseEvent e) {
+        if (!cameraControlsEnabled){
+            return;
+        }
         if (!mouseInitialized) {
             lastMouseX = e.getX();
             lastMouseY = e.getY();
@@ -306,6 +370,36 @@ public class Controller3D {
 
         renderer.setView(camera.getViewMatrix());
         drawScene();
+    }
+
+    //sets controling camera to enabled and hides cursor and then keeps it in the middle of the screen
+    private void setCameraControlsEnabled(boolean enabled) {
+        cameraControlsEnabled = enabled;
+        pressedKeys.clear();
+        mouseInitialized = false;
+
+        if (enabled) {
+            panel.setCursor(invisibleCursor);
+            panel.requestFocusInWindow();
+            centerMouse();
+        } else {
+            panel.setCursor(defaultCursor);
+        }
+    }
+
+    //calculating center of screen and keeping mouse cursor there
+    private void centerMouse() {
+        if (robot == null) {
+            return;
+        }
+
+        Point center = new Point(
+                panel.getWidth() / 2,
+                panel.getHeight() / 2
+        );
+
+        SwingUtilities.convertPointToScreen(center, panel);
+        robot.mouseMove(center.x, center.y);
     }
 
     private void drawScene() {
