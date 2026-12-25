@@ -23,9 +23,6 @@ import java.awt.Point;
 import java.awt.Robot;
 import java.awt.Toolkit;
 import java.awt.image.BufferedImage;
-import java.awt.GraphicsEnvironment;
-import java.awt.MouseInfo;
-import java.awt.PointerInfo;
 import javax.swing.SwingUtilities;
 
 public class Controller3D {
@@ -42,14 +39,12 @@ public class Controller3D {
 
     private final Set<Integer> pressedKeys = new HashSet<>();
     private Timer movementTimer;
-    private int lastMouseX;
-    private int lastMouseY;
-    private boolean mouseInitialized = false;
 
     private static final double MOVE_SPEED = 0.2;
     private static final double MOUSE_SENSITIVITY = 0.005;
 
     private boolean cameraControlsEnabled = false;
+    private boolean ignoreNextMouseEvent = false;
     private Robot robot;
     private Cursor defaultCursor;
     private Cursor invisibleCursor;
@@ -216,11 +211,10 @@ public class Controller3D {
         panel.addMouseListener(new MouseAdapter() {
             @Override
             public void mousePressed(MouseEvent e) {
-                panel.requestFocusInWindow();
-
-                lastMouseX = e.getX();
-                lastMouseY = e.getY();
-                mouseInitialized = true;
+                if (cameraControlsEnabled) {
+                    panel.requestFocusInWindow();
+                    centerMouse();
+                }
             }
         });
 
@@ -349,21 +343,25 @@ public class Controller3D {
 
     //looking with mouse
     private void handleMouseLook(MouseEvent e) {
-        if (!cameraControlsEnabled){
-            return;
-        }
-        if (!mouseInitialized) {
-            lastMouseX = e.getX();
-            lastMouseY = e.getY();
-            mouseInitialized = true;
+        if (!cameraControlsEnabled) {
             return;
         }
 
-        int deltaX = e.getX() - lastMouseX;
-        int deltaY = e.getY() - lastMouseY;
+        if (ignoreNextMouseEvent) {
+            ignoreNextMouseEvent = false;
+            return;
+        }
 
-        lastMouseX = e.getX();
-        lastMouseY = e.getY();
+        int centerX = panel.getWidth() / 2;
+        int centerY = panel.getHeight() / 2;
+
+        int deltaX = e.getX() - centerX;
+        int deltaY = e.getY() - centerY;
+
+        // ignore mouse movement if cursor is already centered
+        if (deltaX == 0 && deltaY == 0) {
+            return;
+        }
 
         camera = camera.addAzimuth(-deltaX * MOUSE_SENSITIVITY);
         camera = camera.addZenith(-deltaY * MOUSE_SENSITIVITY);
@@ -377,14 +375,15 @@ public class Controller3D {
     private void setCameraControlsEnabled(boolean enabled) {
         cameraControlsEnabled = enabled;
         pressedKeys.clear();
-        mouseInitialized = false;
 
         if (enabled) {
             panel.setCursor(invisibleCursor);
             panel.requestFocusInWindow();
+            ignoreNextMouseEvent =  true;
             centerMouse();
         } else {
             panel.setCursor(defaultCursor);
+            ignoreNextMouseEvent = false;
         }
     }
 
