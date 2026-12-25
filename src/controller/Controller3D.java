@@ -44,7 +44,6 @@ public class Controller3D {
     private static final double MOUSE_SENSITIVITY = 0.005;
 
     private boolean cameraControlsEnabled = false;
-    private boolean ignoreNextMouseEvent = false;
     private Robot robot;
     private Cursor defaultCursor;
     private Cursor invisibleCursor;
@@ -347,16 +346,17 @@ public class Controller3D {
             return;
         }
 
-        if (ignoreNextMouseEvent) {
-            ignoreNextMouseEvent = false;
-            return;
-        }
+        Point center = new Point(
+                panel.getWidth() / 2,
+                panel.getHeight() / 2
+        );
 
-        int centerX = panel.getWidth() / 2;
-        int centerY = panel.getHeight() / 2;
+        Point mouse = SwingUtilities.convertPoint(
+                e.getComponent(), e.getPoint(), panel
+        );
 
-        int deltaX = e.getX() - centerX;
-        int deltaY = e.getY() - centerY;
+        int deltaX = mouse.x - center.x;
+        int deltaY = mouse.y - center.y;
 
         // ignore mouse movement if cursor is already centered
         if (deltaX == 0 && deltaY == 0) {
@@ -379,11 +379,14 @@ public class Controller3D {
         if (enabled) {
             panel.setCursor(invisibleCursor);
             panel.requestFocusInWindow();
-            ignoreNextMouseEvent =  true;
-            centerMouse();
+
+            SwingUtilities.invokeLater(() -> {
+                if (cameraControlsEnabled) {
+                    centerMouse();
+                }
+            });
         } else {
             panel.setCursor(defaultCursor);
-            ignoreNextMouseEvent = false;
         }
     }
 
