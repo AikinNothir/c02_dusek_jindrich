@@ -33,4 +33,10 @@ public class Window extends JFrame {
         revalidate();
         repaint();
     }
+
+    public void setTransformPanel(JPanel transformPanel) {
+        add(transformPanel, BorderLayout.SOUTH);
+        revalidate();
+        repaint();
+    }
 }

@@ -11,6 +11,7 @@ public class Toolbar extends JPanel {
     private final JButton perspectiveButton;
     private final JButton orthoButton;
     private final JButton cameraControlsButton;
+    private final JButton transformationsButton;
 
     private final JComboBox<String> objectSelector;
 
@@ -42,6 +43,9 @@ public class Toolbar extends JPanel {
         // Camera controls
         cameraControlsButton = new JButton("Enable Camera Controls");
         add(cameraControlsButton);
+
+        transformationsButton = new JButton("Transformations");
+        add(transformationsButton);
     }
 
     public JButton getPerspectiveButton() {
@@ -58,5 +62,9 @@ public class Toolbar extends JPanel {
 
     public JComboBox<String> getObjectSelector() {
         return objectSelector;
+    }
+
+    public JButton getTransformationsButton() {
+        return transformationsButton;
     }
 }

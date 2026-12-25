@@ -1,13 +1,5 @@
 package controller;
 
-import rasterize.LineRasterizer;
-import rasterize.LineRasterizerGraphics;
-import renderer.Renderer;
-import solid.*;
-import transform.*;
-import view.Panel;
-import view.Toolbar;
-
 import java.awt.event.*;
 import java.awt.Cursor;
 import java.awt.Point;
@@ -21,6 +13,16 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+
+    //vlastni importy
+import rasterize.LineRasterizer;
+import rasterize.LineRasterizerGraphics;
+import renderer.Renderer;
+import solid.*;
+import transform.*;
+import view.Panel;
+import view.Toolbar;
+import view.TransformPanel;
 import view.Window;
 
 public class Controller3D {
@@ -47,6 +49,7 @@ public class Controller3D {
     private Cursor defaultCursor;
     private Cursor invisibleCursor;
     private JButton cameraControlsButton;
+    private TransformPanel transformPanel;
 
     private float angle = 0;
 
@@ -128,7 +131,19 @@ public class Controller3D {
         );
 
         initListeners();
+
+        // Create transformation panel
+        transformPanel = new TransformPanel();
+        transformPanel.setVisible(false);
+        window.setTransformPanel(transformPanel);
+
+        // Create toolbar
         window.setToolbar(createToolbar());
+
+        // Connect transformation controls
+        initTransformPanelListeners();
+        updateTransformPanel();
+
         drawScene();
     }
 
@@ -263,6 +278,8 @@ public class Controller3D {
                     break;
             }
 
+            updateTransformPanel();
+            drawScene();
             panel.requestFocusInWindow();
         });
 
@@ -290,6 +307,17 @@ public class Controller3D {
                             ? "Disable Camera Controls (ESC)"
                             : "Enable Camera Controls"
             );
+        });
+
+        // Transformation panel visibility
+        toolbar.getTransformationsButton().addActionListener(e -> {
+            boolean visible = !transformPanel.isVisible();
+
+            transformPanel.setVisible(visible);
+
+            // Update layout after showing or hiding the panel
+            SwingUtilities.getWindowAncestor(transformPanel).revalidate();
+            SwingUtilities.getWindowAncestor(transformPanel).repaint();
         });
 
         return toolbar;
@@ -438,5 +466,61 @@ public class Controller3D {
 
         selectedSolid.setModel(state.toMatrix());
         drawScene();
+    }
+
+    private void initTransformPanelListeners() {
+
+        transformPanel.getTranslationX().addChangeListener(e -> updateSelectedTransform());
+        transformPanel.getTranslationY().addChangeListener(e -> updateSelectedTransform());
+        transformPanel.getTranslationZ().addChangeListener(e -> updateSelectedTransform());
+
+        transformPanel.getRotationX().addChangeListener(e -> updateSelectedTransform());
+        transformPanel.getRotationY().addChangeListener(e -> updateSelectedTransform());
+        transformPanel.getRotationZ().addChangeListener(e -> updateSelectedTransform());
+    }
+
+    private void updateSelectedTransform() {
+        if (transformPanel.isUpdating()) {
+            return;
+        }
+
+        TransformState state = getSelectedTransform();
+
+        if (state == null) {
+            return;
+        }
+
+        // Read translation values
+        double x = transformPanel.getTranslationX().getValue() / 100.0;
+        double y = transformPanel.getTranslationY().getValue() / 100.0;
+        double z = transformPanel.getTranslationZ().getValue() / 100.0;
+
+        // Read rotation values
+        double rotationX = transformPanel.getRotationX().getValue();
+        double rotationY = transformPanel.getRotationY().getValue();
+        double rotationZ = transformPanel.getRotationZ().getValue();
+
+        // Update transformation state
+        state.setTranslation(x, y, z);
+        state.setRotation(rotationX, rotationY, rotationZ);
+
+        applySelectedTransform();
+    }
+
+    private void updateTransformPanel() {
+        TransformState state = getSelectedTransform();
+
+        if (state == null) {
+            return;
+        }
+
+        transformPanel.setTransformValues(
+                state.getX(),
+                state.getY(),
+                state.getZ(),
+                state.getRotationX(),
+                state.getRotationY(),
+                state.getRotationZ()
+        );
     }
 }
