@@ -34,7 +34,9 @@ public class Toolbar extends JPanel {
                 "Cube",
                 "D20",
                 "Torus Knot",
-                "Bezier Curve"
+                "Bezier Curve",
+                "Coons Curve",
+                "Ferguson Curve"
         };
 
         objectSelector = new JComboBox<>(objects);

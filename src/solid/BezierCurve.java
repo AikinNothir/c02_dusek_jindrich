@@ -20,7 +20,7 @@ public class BezierCurve extends Solid {
                 p1, p2, p3, p4
         );
 
-        int segments = 100;
+        int segments = 400;
 
         // Vzorkování křivky
         for (int i = 0; i <= segments; i++) {

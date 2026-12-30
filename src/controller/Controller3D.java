@@ -34,7 +34,7 @@ public class Controller3D {
 
     private Renderer renderer;
     private Solid axisX, axisY, axisZ, arrow;
-    private Solid d20, cube, torusKnot, bezierCurve;
+    private Solid d20, cube, torusKnot, bezierCurve, coonsCurve, fergusonCurve;
     private Solid selectedSolid;
     private final Map<Solid, TransformState> transformStates = new HashMap<>();
 
@@ -104,6 +104,8 @@ public class Controller3D {
         d20 = new D20();
         torusKnot = new TorusKnot();
         bezierCurve = new BezierCurve();
+        coonsCurve = new CoonsCurve();
+        fergusonCurve = new FergusonCurve();
         selectedSolid = cube;
 
         registerTransform(cube,
@@ -126,6 +128,18 @@ public class Controller3D {
 
         registerTransform(bezierCurve,
                 6, 0, 0,
+                90, 90, 0,
+                1, 1, 1
+        );
+
+        registerTransform(coonsCurve,
+                8, 0, 0,
+                90, 90, 0,
+                1, 1, 1
+        );
+
+        registerTransform(fergusonCurve,
+                10, 0, 0,
                 90, 90, 0,
                 1, 1, 1
         );
@@ -275,6 +289,14 @@ public class Controller3D {
 
                 case "Bezier Curve":
                     selectedSolid = bezierCurve;
+                    break;
+
+                case "Coons Curve":
+                    selectedSolid = coonsCurve;
+                    break;
+
+                case "Ferguson Curve":
+                    selectedSolid = fergusonCurve;
                     break;
             }
 
@@ -433,6 +455,8 @@ public class Controller3D {
         renderer.render(d20);
         renderer.render(torusKnot);
         renderer.render(bezierCurve);
+        renderer.render(coonsCurve);
+        renderer.render(fergusonCurve);
 
         panel.repaint();
     }
