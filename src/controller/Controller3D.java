@@ -501,6 +501,10 @@ public class Controller3D {
         transformPanel.getRotationX().addChangeListener(e -> updateSelectedTransform());
         transformPanel.getRotationY().addChangeListener(e -> updateSelectedTransform());
         transformPanel.getRotationZ().addChangeListener(e -> updateSelectedTransform());
+
+        transformPanel.getScalingX().addChangeListener(e -> updateSelectedTransform());
+        transformPanel.getScalingY().addChangeListener(e -> updateSelectedTransform());
+        transformPanel.getScalingZ().addChangeListener(e -> updateSelectedTransform());
     }
 
     private void updateSelectedTransform() {
@@ -524,9 +528,15 @@ public class Controller3D {
         double rotationY = transformPanel.getRotationY().getValue();
         double rotationZ = transformPanel.getRotationZ().getValue();
 
+        // Read scale values
+        double scaleX = transformPanel.getScalingX().getValue() / 100.0;
+        double scaleY = transformPanel.getScalingY().getValue() / 100.0;
+        double scaleZ = transformPanel.getScalingZ().getValue() / 100.0;
+
         // Update transformation state
         state.setTranslation(x, y, z);
         state.setRotation(rotationX, rotationY, rotationZ);
+        state.setScaling(scaleX, scaleY, scaleZ);
 
         applySelectedTransform();
     }
@@ -544,7 +554,10 @@ public class Controller3D {
                 state.getZ(),
                 state.getRotationX(),
                 state.getRotationY(),
-                state.getRotationZ()
+                state.getRotationZ(),
+                state.getScaleX(),
+                state.getScaleY(),
+                state.getScaleZ()
         );
     }
 }

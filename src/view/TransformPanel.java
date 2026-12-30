@@ -22,19 +22,34 @@ public class TransformPanel extends JPanel {
     private final JLabel rotationYValue;
     private final JLabel rotationZValue;
 
+    private final JSlider scalingX;
+    private final JSlider scalingY;
+    private final JSlider scalingZ;
+
+    private final JLabel scalingXValue;
+    private final JLabel scalingYValue;
+    private final JLabel scalingZValue;
+
     private boolean updating = false;
 
     public TransformPanel() {
-        setLayout(new GridLayout(6, 3, 8, 4));
+        setLayout(new GridLayout(9, 3, 8, 4));
         setBorder(new TitledBorder("Object Transformations"));
 
-        translationX = createSlider(-1000, 1000);
-        translationY = createSlider(-1000, 1000);
-        translationZ = createSlider(-1000, 1000);
+        // Translation
+        translationX = createSlider(-1000, 1000, 0);
+        translationY = createSlider(-1000, 1000, 0);
+        translationZ = createSlider(-1000, 1000, 0);
 
-        rotationX = createSlider(-180, 180);
-        rotationY = createSlider(-180, 180);
-        rotationZ = createSlider(-180, 180);
+        // Rotation
+        rotationX = createSlider(-180, 180, 0);
+        rotationY = createSlider(-180, 180, 0);
+        rotationZ = createSlider(-180, 180, 0);
+
+        // Scaling
+        scalingX = createSlider(10, 300, 100);
+        scalingY = createSlider(10, 300, 100);
+        scalingZ = createSlider(10, 300, 100);
 
         translationXValue = new JLabel("0.00");
         translationYValue = new JLabel("0.00");
@@ -44,34 +59,39 @@ public class TransformPanel extends JPanel {
         rotationYValue = new JLabel("0°");
         rotationZValue = new JLabel("0°");
 
-        addSliderRow("Translation X", translationX, translationXValue, true);
-        addSliderRow("Translation Y", translationY, translationYValue, true);
-        addSliderRow("Translation Z", translationZ, translationZValue, true);
+        scalingXValue = new JLabel("1.00");
+        scalingYValue = new JLabel("1.00");
+        scalingZValue = new JLabel("1.00");
 
-        addSliderRow("Rotation X", rotationX, rotationXValue, false);
-        addSliderRow("Rotation Y", rotationY, rotationYValue, false);
-        addSliderRow("Rotation Z", rotationZ, rotationZValue, false);
+        addSliderRow("Translation X", translationX, translationXValue, "translation");
+        addSliderRow("Translation Y", translationY, translationYValue, "translation");
+        addSliderRow("Translation Z", translationZ, translationZValue, "translation");
+
+        addSliderRow("Rotation X", rotationX, rotationXValue, "rotation");
+        addSliderRow("Rotation Y", rotationY, rotationYValue, "rotation");
+        addSliderRow("Rotation Z", rotationZ, rotationZValue, "rotation");
+
+        addSliderRow("Scaling X", scalingX, scalingXValue, "scaling");
+        addSliderRow("Scaling Y", scalingY, scalingYValue, "scaling");
+        addSliderRow("Scaling Z", scalingZ, scalingZValue, "scaling");
     }
 
-    private JSlider createSlider(int min, int max) {
-        JSlider slider = new JSlider(min, max, 0);
-        slider.setMajorTickSpacing((max - min) / 4);
-        slider.setPaintTicks(true);
-        return slider;
+    private JSlider createSlider(int min, int max, int initialValue) {
+        return new JSlider(JSlider.HORIZONTAL, min, max, initialValue);
     }
 
     private void addSliderRow(
             String name,
             JSlider slider,
             JLabel valueLabel,
-            boolean translation
+            String type
     ) {
         add(new JLabel(name));
         add(slider);
         add(valueLabel);
 
         slider.addChangeListener(e -> {
-            if (translation) {
+            if (type.equals("translation") || type.equals("scaling")) {
                 valueLabel.setText(
                         String.format("%.2f", slider.getValue() / 100.0)
                 );
@@ -83,7 +103,8 @@ public class TransformPanel extends JPanel {
 
     public void setTransformValues(
             double x, double y, double z,
-            double rotationX, double rotationY, double rotationZ
+            double rotationX, double rotationY, double rotationZ,
+            double scaleX, double scaleY, double scaleZ
     ) {
         updating = true;
 
@@ -94,6 +115,14 @@ public class TransformPanel extends JPanel {
         this.rotationX.setValue((int) Math.round(rotationX));
         this.rotationY.setValue((int) Math.round(rotationY));
         this.rotationZ.setValue((int) Math.round(rotationZ));
+
+        scalingX.setValue((int) Math.round(scaleX * 100));
+        scalingY.setValue((int) Math.round(scaleY * 100));
+        scalingZ.setValue((int) Math.round(scaleZ * 100));
+
+        scalingX.setValue((int) Math.round(scaleX * 100));
+        scalingY.setValue((int) Math.round(scaleY * 100));
+        scalingZ.setValue((int) Math.round(scaleZ * 100));
 
         updating = false;
 
@@ -108,6 +137,10 @@ public class TransformPanel extends JPanel {
         rotationXValue.setText(rotationX.getValue() + "°");
         rotationYValue.setText(rotationY.getValue() + "°");
         rotationZValue.setText(rotationZ.getValue() + "°");
+
+        scalingXValue.setText(String.format("%.2f", scalingX.getValue() / 100.0));
+        scalingYValue.setText(String.format("%.2f", scalingY.getValue() / 100.0));
+        scalingZValue.setText(String.format("%.2f", scalingZ.getValue() / 100.0));
     }
 
     public boolean isUpdating() {
@@ -137,4 +170,10 @@ public class TransformPanel extends JPanel {
     public JSlider getRotationZ() {
         return rotationZ;
     }
+
+    public JSlider getScalingX() { return scalingX; }
+
+    public JSlider getScalingY() { return scalingY; }
+
+    public JSlider getScalingZ() { return scalingZ; }
 }
