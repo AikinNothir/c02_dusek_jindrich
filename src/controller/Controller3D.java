@@ -157,7 +157,7 @@ public class Controller3D {
 
         registerTransform(vivianiCurve,
                 6, 2, 4,
-                90, 90, 0,
+                0, 0, 0,
                 1, 1, 1
         );
 
@@ -329,6 +329,7 @@ public class Controller3D {
                     break;
             }
 
+            updateSelectedColor();
             updateTransformPanel();
             drawScene();
             panel.requestFocusInWindow();
@@ -487,6 +488,21 @@ public class Controller3D {
         renderer.render(vivianiCurve);
 
         panel.repaint();
+    }
+
+    private void updateSelectedColor() {
+
+        cube.setColor(new Col(0xffffff));
+        d20.setColor(new Col(0xffffff));
+        torusKnot.setColor(new Col(0xffffff));
+        bezierCurve.setColor(new Col(0xffffff));
+        coonsCurve.setColor(new Col(0xffffff));
+        fergusonCurve.setColor(new Col(0xffffff));
+        vivianiCurve.setColor(new Col(0xffffff));
+        conicalSpiral.setColor(new Col(0xffffff));
+        butterflyCurve.setColor(new Col(0xffffff));
+
+        selectedSolid.setColor(new Col(0xffff00));
     }
 
     private void registerTransform(

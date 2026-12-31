@@ -35,6 +35,8 @@ public abstract class Solid {
         return color;
     }
 
+    public void setColor(Col color) { this.color = color; }
+
     protected void addEdge(int a, int b) {
         indexBuffer.add(a);
         indexBuffer.add(b);
