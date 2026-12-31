@@ -13,6 +13,8 @@ public class Toolbar extends JPanel {
     private final JButton cameraControlsButton;
     private final JButton transformationsButton;
     private final JButton curveControlsButton;
+    private final JButton animateCircleButton;
+    private final JButton stopAnimationButton;
 
     private final JComboBox<String> objectSelector;
 
@@ -57,6 +59,12 @@ public class Toolbar extends JPanel {
         curveControlsButton = new JButton("Curve Controls");
         curveControlsButton.setVisible(false);
         add(curveControlsButton);
+
+        animateCircleButton = new JButton("Do a Circle!");
+        add(animateCircleButton);
+
+        stopAnimationButton = new JButton("Stop Animation");
+        add(stopAnimationButton);
     }
 
     public JButton getPerspectiveButton() {
@@ -80,4 +88,8 @@ public class Toolbar extends JPanel {
     }
 
     public JButton getCurveControlsButton() { return curveControlsButton; }
+
+    public JButton getAnimateCircleButton() { return animateCircleButton; }
+
+    public JButton getStopAnimationButton() { return stopAnimationButton; }
 }

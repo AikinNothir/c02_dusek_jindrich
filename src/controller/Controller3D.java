@@ -55,6 +55,21 @@ public class Controller3D {
     private TransformPanel transformPanel;
     private CurveControlPanel curveControlPanel;
 
+    private Timer circleAnimationTimer;
+
+    private double circleAngle = 0;
+    private double circleRadius = 2.0;
+    private double circleSpeed = 1.5; // radians per second
+
+    private Solid animatedSolid;
+    private TransformState animatedTransform;
+
+    private double originalX;
+    private double originalY;
+    private double originalZ;
+
+    private long lastAnimationTime;
+
     private float angle = 0;
 
     public Controller3D(Panel panel, Window window) {
@@ -413,6 +428,19 @@ public class Controller3D {
             }
         });
 
+        toolbar.getAnimateCircleButton().addActionListener(e -> {
+            startCircleAnimation();
+            toolbar.getAnimateCircleButton().setEnabled(false);
+            toolbar.getStopAnimationButton().setEnabled(true);
+        });
+
+        toolbar.getStopAnimationButton().addActionListener(e -> {
+            stopCircleAnimation(true);
+
+            toolbar.getAnimateCircleButton().setEnabled(true);
+            toolbar.getStopAnimationButton().setEnabled(false);
+        });
+
         return toolbar;
     }
 
@@ -652,9 +680,90 @@ public class Controller3D {
         );
     }
 
+    // is CubicCurve selected?
     private boolean isCubicCurveSelected() {
         return selectedSolid == bezierCurve
                 || selectedSolid == coonsCurve
                 || selectedSolid == fergusonCurve;
+    }
+
+    // animation
+
+    private void startCircleAnimation() {
+
+        if (circleAnimationTimer != null && circleAnimationTimer.isRunning()) {
+            return;
+        }
+
+        animatedSolid = selectedSolid;
+        animatedTransform = transformStates.get(animatedSolid);
+
+        if (animatedTransform == null) {
+            return;
+        }
+
+        // Save original position
+        originalX = animatedTransform.getX();
+        originalY = animatedTransform.getY();
+        originalZ = animatedTransform.getZ();
+
+        circleAngle = 0;
+        lastAnimationTime = System.nanoTime();
+
+        circleAnimationTimer = new Timer(16, e -> updateCircleAnimation());
+        circleAnimationTimer.start();
+    }
+
+    private void updateCircleAnimation() {
+
+        long currentTime = System.nanoTime();
+
+        double deltaTime = (currentTime - lastAnimationTime) / 1_000_000_000.0;
+        lastAnimationTime = currentTime;
+
+        circleAngle += circleSpeed * deltaTime;
+
+        // Calculate new position
+        double x = originalX + circleRadius * Math.cos(circleAngle);
+        double z = originalZ + circleRadius * Math.sin(circleAngle);
+
+        animatedTransform.setTranslation(x, originalY, z);
+
+        animatedSolid.setModel(animatedTransform.toMatrix());
+
+        drawScene();
+
+        // One complete circle
+        if (circleAngle >= 2 * Math.PI) {
+            stopCircleAnimation(true);
+        }
+
+        if (circleAngle >= 2 * Math.PI) {
+            stopCircleAnimation(true);
+
+            // Re-enable toolbar buttons
+            // We will handle this through a shared toolbar reference.
+        }
+    }
+
+    private void stopCircleAnimation(boolean resetPosition) {
+
+        if (circleAnimationTimer != null) {
+            circleAnimationTimer.stop();
+        }
+
+        if (resetPosition && animatedTransform != null) {
+            animatedTransform.setTranslation(
+                    originalX,
+                    originalY,
+                    originalZ
+            );
+
+            animatedSolid.setModel(animatedTransform.toMatrix());
+            drawScene();
+        }
+
+        animatedSolid = null;
+        animatedTransform = null;
     }
 }
