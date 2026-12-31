@@ -73,6 +73,7 @@ public class Controller3D {
 
     private float angle = 0;
 
+    // Initializes the controller, camera, renderer, scene objects and UI components.
     public Controller3D(Panel panel, Window window) {
         this.panel = panel;
         this.window = window;
@@ -88,6 +89,7 @@ public class Controller3D {
                 16, 16, BufferedImage.TYPE_INT_ARGB
         );
 
+        // Initialize the camera with its starting position and viewing direction.
         invisibleCursor = Toolkit.getDefaultToolkit().createCustomCursor(
                 cursorImage,
                 new Point(0, 0),
@@ -117,6 +119,7 @@ public class Controller3D {
                 proj
         );
 
+        // Create all 3D objects and curves used in the scene.
         axisX = new AxisX();
         axisY = new AxisY();
         axisZ = new AxisZ();
@@ -132,6 +135,7 @@ public class Controller3D {
         butterflyCurve = new ButterflyCurve();
         selectedSolid = cube;
 
+        // Register initial transformations for each object.
         registerTransform(cube,
                 -2, 0, 0,
                 25, 35, 0,
@@ -218,6 +222,7 @@ public class Controller3D {
         drawScene();
     }
 
+    // Initialize keyboard and mouse listeners for camera control.
     private void initListeners() {
         panel.setFocusable(true);
 
@@ -322,7 +327,7 @@ public class Controller3D {
         });
     }
 
-
+    // Create toolbar and connect UI controls to their actions.
     private Toolbar createToolbar() {
         toolbar = new Toolbar();
 
@@ -370,6 +375,7 @@ public class Controller3D {
 
             toolbar.getCurveControlsButton().setVisible(cubicSelected);
 
+            // Show curve editing controls only when an editable cubic curve is selected.
             if (cubicSelected) {
 
                 curveControlPanel.setCurve(
