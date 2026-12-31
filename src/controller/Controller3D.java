@@ -150,7 +150,7 @@ public class Controller3D {
         );
 
         registerTransform(conicalSpiral,
-                4, 2, 4,
+                -3, 2, 4,
                 0, 0, 0,
                 1, 1, 1
         );
@@ -314,6 +314,18 @@ public class Controller3D {
 
                 case "Ferguson Curve":
                     selectedSolid = fergusonCurve;
+                    break;
+
+                case "Butterfly Curve":
+                    selectedSolid = butterflyCurve;
+                    break;
+
+                case "Conical Spiral":
+                    selectedSolid = conicalSpiral;
+                    break;
+
+                case "Viviani Curve":
+                    selectedSolid = vivianiCurve;
                     break;
             }
 
