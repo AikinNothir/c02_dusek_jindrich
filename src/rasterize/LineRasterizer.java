@@ -11,9 +11,9 @@ public abstract class LineRasterizer {
         this.raster = raster;
     }
 
-    public void rasterize(int x1, int y1, int x2, int y2) {
-        System.out.println("===== rasterize předek =====");
-    }
+    public abstract void rasterize(
+            int x1, int y1, int x2, int y2
+    );
 
     public void setColor(Col color) {
         this.color = color;

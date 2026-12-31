@@ -1,43 +1,45 @@
 package controller;
 
-import java.awt.event.*;
-import java.awt.Cursor;
-import java.awt.Point;
-import java.awt.Robot;
-import java.awt.Toolkit;
-import java.awt.image.BufferedImage;
-import javax.swing.JButton;
-import javax.swing.SwingUtilities;
-import javax.swing.Timer;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
-
-    //vlastni importy
 import rasterize.LineRasterizer;
 import rasterize.LineRasterizerGraphics;
 import renderer.Renderer;
 import solid.*;
 import transform.*;
+import view.*;
 import view.Panel;
-import view.Toolbar;
-import view.TransformPanel;
 import view.Window;
-import view.CurveControlPanel;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+import java.awt.image.BufferedImage;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Map;
+import java.util.Set;
 
 public class Controller3D {
     private final Panel panel;
     private final Window window;
-    private LineRasterizer lineRasterizer;
+    private final LineRasterizer lineRasterizer;
 
     private Camera camera;
     private Mat4 proj;
 
-    private Renderer renderer;
-    private Solid axisX, axisY, axisZ;
-    private Solid cube, pyramid, d20, torusKnot, bezierCurve, coonsCurve, fergusonCurve;
-    private Solid vivianiCurve, conicalSpiral, butterflyCurve;
+    private final Renderer renderer;
+    private final Solid axisX;
+    private final Solid axisY;
+    private final Solid axisZ;
+    private final Solid cube;
+    private final Solid pyramid;
+    private final Solid d20;
+    private final Solid torusKnot;
+    private final Solid bezierCurve;
+    private final Solid coonsCurve;
+    private final Solid fergusonCurve;
+    private final Solid vivianiCurve;
+    private final Solid conicalSpiral;
+    private final Solid butterflyCurve;
     private Solid selectedSolid;
     private final Map<Solid, TransformState> transformStates = new HashMap<>();
 
@@ -49,18 +51,18 @@ public class Controller3D {
 
     private boolean cameraControlsEnabled = false;
     private Robot robot;
-    private Cursor defaultCursor;
-    private Cursor invisibleCursor;
+    private final Cursor defaultCursor;
+    private final Cursor invisibleCursor;
     private JButton cameraControlsButton;
-    private TransformPanel transformPanel;
-    private CurveControlPanel curveControlPanel;
+    private final TransformPanel transformPanel;
+    private final CurveControlPanel curveControlPanel;
     private Toolbar toolbar;
 
     private Timer circleAnimationTimer;
 
     private double circleAngle = 0;
-    private double circleRadius = 2.0;
-    private double circleSpeed = 1.5; // radians per second
+    private final double circleRadius = 2.0;
+    private final double circleSpeed = 1.5; // radians per second
 
     private Solid animatedSolid;
     private TransformState animatedTransform;
@@ -71,7 +73,7 @@ public class Controller3D {
 
     private long lastAnimationTime;
 
-    private float angle = 0;
+    private final float angle = 0;
 
     // Initializes the controller, camera, renderer, scene objects and UI components.
     public Controller3D(Panel panel, Window window) {
@@ -250,7 +252,7 @@ public class Controller3D {
 
         // Continual camera movement with multiple keys pressed together
         movementTimer = new Timer(16, e -> {
-            if(!cameraControlsEnabled) {
+            if (!cameraControlsEnabled) {
                 return;
             }
             boolean moved = false;
