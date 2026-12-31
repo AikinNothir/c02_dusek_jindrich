@@ -64,6 +64,7 @@ public class Toolbar extends JPanel {
         add(animateCircleButton);
 
         stopAnimationButton = new JButton("Stop Animation");
+        stopAnimationButton.setEnabled(false);
         add(stopAnimationButton);
     }
 

@@ -54,6 +54,7 @@ public class Controller3D {
     private JButton cameraControlsButton;
     private TransformPanel transformPanel;
     private CurveControlPanel curveControlPanel;
+    private Toolbar toolbar;
 
     private Timer circleAnimationTimer;
 
@@ -207,7 +208,8 @@ public class Controller3D {
         window.setCurveControlPanel(curveControlPanel);
 
         // Create toolbar
-        window.setToolbar(createToolbar());
+        toolbar = createToolbar();
+        window.setToolbar(toolbar);
 
         // Connect transformation controls
         initTransformPanelListeners();
@@ -322,7 +324,7 @@ public class Controller3D {
 
 
     private Toolbar createToolbar() {
-        Toolbar toolbar = new Toolbar();
+        toolbar = new Toolbar();
 
         // Object selection
         toolbar.getObjectSelector().addActionListener(e -> {
@@ -737,13 +739,6 @@ public class Controller3D {
         if (circleAngle >= 2 * Math.PI) {
             stopCircleAnimation(true);
         }
-
-        if (circleAngle >= 2 * Math.PI) {
-            stopCircleAnimation(true);
-
-            // Re-enable toolbar buttons
-            // We will handle this through a shared toolbar reference.
-        }
     }
 
     private void stopCircleAnimation(boolean resetPosition) {
@@ -765,5 +760,10 @@ public class Controller3D {
 
         animatedSolid = null;
         animatedTransform = null;
+
+        if (toolbar != null) {
+            toolbar.getAnimateCircleButton().setEnabled(true);
+            toolbar.getStopAnimationButton().setEnabled(false);
+        }
     }
 }

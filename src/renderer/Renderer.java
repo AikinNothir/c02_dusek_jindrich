@@ -11,6 +11,7 @@ public class Renderer {
     private int height;
     private LineRasterizer lineRasterizer;
 
+    //borders
     private static final int LEFT   = 1;
     private static final int RIGHT  = 2;
     private static final int BOTTOM = 4;
@@ -27,36 +28,6 @@ public class Renderer {
         this.lineRasterizer = lineRasterizer;
         this.view = view;
         this.proj = proj;
-    }
-
-    private int getOutCode(Point3D point) {
-        int code = 0;
-
-        double x = point.getX();
-        double y = point.getY();
-        double z = point.getZ();
-        double w = point.getW();
-
-        if (x < -w) {
-            code |= LEFT;
-        }
-        if (x > w) {
-            code |= RIGHT;
-        }
-        if (y < -w) {
-            code |= BOTTOM;
-        }
-        if (y > w) {
-            code |= TOP;
-        }
-        if (z < 0) {
-            code |= NEAR;
-        }
-        if (z > w) {
-            code |= FAR;
-        }
-
-        return code;
     }
 
     private Point3D[] clipLine(Point3D a, Point3D b) {
