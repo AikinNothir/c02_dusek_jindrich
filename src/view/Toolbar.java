@@ -32,6 +32,7 @@ public class Toolbar extends JPanel {
 
         String[] objects = {
                 "Cube",
+                "Pyramid",
                 "D20",
                 "Torus Knot",
                 "Bezier Curve",

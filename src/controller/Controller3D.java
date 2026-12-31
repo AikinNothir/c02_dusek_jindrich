@@ -33,7 +33,8 @@ public class Controller3D {
     private Mat4 proj;
 
     private Renderer renderer;
-    private Solid d20, cube, torusKnot, bezierCurve, coonsCurve, fergusonCurve;
+    private Solid axisX, axisY, axisZ;
+    private Solid cube, pyramid, d20, torusKnot, bezierCurve, coonsCurve, fergusonCurve;
     private Solid vivianiCurve, conicalSpiral, butterflyCurve;
     private Solid selectedSolid;
     private final Map<Solid, TransformState> transformStates = new HashMap<>();
@@ -96,7 +97,11 @@ public class Controller3D {
                 proj
         );
 
+        axisX = new AxisX();
+        axisY = new AxisY();
+        axisZ = new AxisZ();
         cube = new Cube();
+        pyramid = new Pyramid();
         d20 = new D20();
         torusKnot = new TorusKnot();
         bezierCurve = new BezierCurve();
@@ -111,6 +116,12 @@ public class Controller3D {
                 -2, 0, 0,
                 25, 35, 0,
                 1, 1, 1
+        );
+
+        registerTransform(pyramid,
+                -4, 0, 0,
+                0, 0, 0,
+                0.5, 0.5, 0.5
         );
 
         registerTransform(d20,
@@ -296,6 +307,10 @@ public class Controller3D {
                     selectedSolid = cube;
                     break;
 
+                case "Pyramid":
+                    selectedSolid = pyramid;
+                    break;
+
                 case "D20":
                     selectedSolid = d20;
                     break;
@@ -478,6 +493,7 @@ public class Controller3D {
         panel.getRaster().clear();
 
         renderer.render(cube);
+        renderer.render(pyramid);
         renderer.render(d20);
         renderer.render(torusKnot);
         renderer.render(bezierCurve);
@@ -487,12 +503,17 @@ public class Controller3D {
         renderer.render(conicalSpiral);
         renderer.render(vivianiCurve);
 
+        renderer.render(axisX, false);
+        renderer.render(axisY, false);
+        renderer.render(axisZ, false);
+
         panel.repaint();
     }
 
     private void updateSelectedColor() {
 
         cube.setColor(new Col(0xffffff));
+        pyramid.setColor(new Col(0xffffff));
         d20.setColor(new Col(0xffffff));
         torusKnot.setColor(new Col(0xffffff));
         bezierCurve.setColor(new Col(0xffffff));

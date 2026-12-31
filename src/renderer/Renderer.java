@@ -111,7 +111,12 @@ public class Renderer {
     }
 
     public void render(Solid solid) {
+        render(solid, true);
+    }
+
+    public void render(Solid solid, boolean useModel) {
         lineRasterizer.setColor(solid.getColor());
+
         for (int i = 0; i < solid.getIndexBuffer().size() - 1; i += 2) {
             int indexA = solid.getIndexBuffer().get(i);
             int indexB = solid.getIndexBuffer().get(i + 1);
@@ -120,11 +125,15 @@ public class Renderer {
             Point3D pointB = solid.getVertexBuffer().get(indexB);
 
             // Model space -> world space
-            pointA = pointA.mul(solid.getModel());
-            pointB = pointB.mul(solid.getModel());
+            if (useModel) {
+                pointA = pointA.mul(solid.getModel());
+                pointB = pointB.mul(solid.getModel());
+            }
+
             // World space -> view space
             pointA = pointA.mul(view);
             pointB = pointB.mul(view);
+
             // View space -> clip space
             pointA = pointA.mul(proj);
             pointB = pointB.mul(proj);
