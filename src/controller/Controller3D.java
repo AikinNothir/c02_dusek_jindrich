@@ -28,6 +28,7 @@ import view.CurveControlPanel;
 
 public class Controller3D {
     private final Panel panel;
+    private final Window window;
     private LineRasterizer lineRasterizer;
 
     private Camera camera;
@@ -58,6 +59,7 @@ public class Controller3D {
 
     public Controller3D(Panel panel, Window window) {
         this.panel = panel;
+        this.window = window;
         defaultCursor = panel.getCursor();
 
         try {
