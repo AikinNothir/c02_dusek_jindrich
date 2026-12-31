@@ -51,6 +51,7 @@ public class Controller3D {
     private Cursor invisibleCursor;
     private JButton cameraControlsButton;
     private TransformPanel transformPanel;
+    private CurveControlPanel curveControlPanel;
 
     private float angle = 0;
 
@@ -179,6 +180,11 @@ public class Controller3D {
         transformPanel.setVisible(false);
         window.setTransformPanel(transformPanel);
 
+        // Create curve control panel
+        curveControlPanel = new CurveControlPanel();
+        curveControlPanel.setVisible(false);
+        window.setCurveControlPanel(curveControlPanel);
+
         // Create toolbar
         window.setToolbar(createToolbar());
 
@@ -301,6 +307,14 @@ public class Controller3D {
         toolbar.getObjectSelector().addActionListener(e -> {
             String selectedObject =
                     (String) toolbar.getObjectSelector().getSelectedItem();
+
+            boolean cubicSelected = isCubicCurveSelected();
+
+            toolbar.getCurveControlsButton().setVisible(cubicSelected);
+
+            if (!cubicSelected) {
+                curveControlPanel.setVisible(false);
+            }
 
             switch (selectedObject) {
                 case "Cube":
@@ -624,5 +638,11 @@ public class Controller3D {
                 state.getScaleY(),
                 state.getScaleZ()
         );
+    }
+
+    private boolean isCubicCurveSelected() {
+        return selectedSolid == bezierCurve
+                || selectedSolid == coonsCurve
+                || selectedSolid == fergusonCurve;
     }
 }

@@ -39,4 +39,10 @@ public class Window extends JFrame {
         revalidate();
         repaint();
     }
+
+    public void setCurveControlPanel(JPanel curveControlPanel) {
+        add(curveControlPanel, BorderLayout.SOUTH);
+        revalidate();
+        repaint();
+    }
 }
