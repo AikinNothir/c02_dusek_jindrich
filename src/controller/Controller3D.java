@@ -33,8 +33,8 @@ public class Controller3D {
     private Mat4 proj;
 
     private Renderer renderer;
-    private Solid axisX, axisY, axisZ, arrow;
     private Solid d20, cube, torusKnot, bezierCurve, coonsCurve, fergusonCurve;
+    private Solid vivianiCurve, conicalSpiral, butterflyCurve;
     private Solid selectedSolid;
     private final Map<Solid, TransformState> transformStates = new HashMap<>();
 
@@ -96,16 +96,15 @@ public class Controller3D {
                 proj
         );
 
-        axisX = new AxisX();
-        axisY = new AxisY();
-        axisZ = new AxisZ();
-        arrow = new Arrow();
         cube = new Cube();
         d20 = new D20();
         torusKnot = new TorusKnot();
         bezierCurve = new BezierCurve();
         coonsCurve = new CoonsCurve();
         fergusonCurve = new FergusonCurve();
+        vivianiCurve = new VivianiCurve();
+        conicalSpiral = new ConicalSpiral();
+        butterflyCurve = new ButterflyCurve();
         selectedSolid = cube;
 
         registerTransform(cube,
@@ -140,6 +139,24 @@ public class Controller3D {
 
         registerTransform(fergusonCurve,
                 10, 0, 0,
+                90, 90, 0,
+                1, 1, 1
+        );
+
+        registerTransform(butterflyCurve,
+                2, 2, 4,
+                90, 90, 0,
+                1, 1, 1
+        );
+
+        registerTransform(conicalSpiral,
+                4, 2, 4,
+                0, 0, 0,
+                1, 1, 1
+        );
+
+        registerTransform(vivianiCurve,
+                6, 2, 4,
                 90, 90, 0,
                 1, 1, 1
         );
@@ -447,16 +464,15 @@ public class Controller3D {
     private void drawScene() {
         panel.getRaster().clear();
 
-        renderer.render(axisX);
-        renderer.render(axisY);
-        renderer.render(axisZ);
-        renderer.render(arrow);
         renderer.render(cube);
         renderer.render(d20);
         renderer.render(torusKnot);
         renderer.render(bezierCurve);
         renderer.render(coonsCurve);
         renderer.render(fergusonCurve);
+        renderer.render(butterflyCurve);
+        renderer.render(conicalSpiral);
+        renderer.render(vivianiCurve);
 
         panel.repaint();
     }

@@ -12,8 +12,8 @@ public class FergusonCurve extends Solid {
         Point3D p2 = new Point3D(1.5, 0, 0);
 
         // Tangent vectors at the end points
-        Point3D t1 = new Point3D(0, 4, 0);
-        Point3D t2 = new Point3D(0, -3, 0);
+        Point3D t1 = new Point3D(0, 4, 0, 0);
+        Point3D t2 = new Point3D(0, -3, 0, 0);
 
         Cubic ferguson = new Cubic(
                 Cubic.FERGUSON,
