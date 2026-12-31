@@ -4,32 +4,60 @@ package solid;
 import transform.Cubic;
 import transform.Point3D;
 
-public class CoonsCurve extends Solid {
+public class CoonsCurve extends Solid implements EditableCubicCurve {
+
+    private final Point3D[] controlPoints = {
+            new Point3D(-1.5, -1, -1),
+            new Point3D(-0.5, 0.2, 0),
+            new Point3D(0.5, 1.5, 0),
+            new Point3D(1.5, -1, 1)
+    };
+
+    private static final int SEGMENTS = 400;
 
     public CoonsCurve() {
+        rebuildCurve();
+    }
 
-        // Four control points
-        Point3D p1 = new Point3D(-1.5, -1, -1);
-        Point3D p2 = new Point3D(-0.5, 0.2, 0);
-        Point3D p3 = new Point3D(0.5, 1.5, 0);
-        Point3D p4 = new Point3D(1.5, -1, 1);
+    private void rebuildCurve() {
+        vertexBuffer.clear();
+        indexBuffer.clear();
 
         Cubic coons = new Cubic(
                 Cubic.COONS,
-                p1, p2, p3, p4
+                controlPoints[0],
+                controlPoints[1],
+                controlPoints[2],
+                controlPoints[3]
         );
 
-        int segments = 400;
-
-        // Sample the curve
-        for (int i = 0; i <= segments; i++) {
-            double t = i / (double) segments;
+        for (int i = 0; i <= SEGMENTS; i++) {
+            double t = i / (double) SEGMENTS;
             vertexBuffer.add(coons.compute(t));
         }
 
-        // Connect neighbouring points
-        for (int i = 0; i < segments; i++) {
+        for (int i = 0; i < SEGMENTS; i++) {
             addEdge(i, i + 1);
         }
+    }
+
+    @Override
+    public Point3D[] getControlPoints() {
+        return controlPoints.clone();
+    }
+
+    @Override
+    public String[] getControlPointNames() {
+        return new String[]{"P1", "P2", "P3", "P4"};
+    }
+
+    @Override
+    public void setControlPoint(int index, Point3D point) {
+        if (index < 0 || index >= controlPoints.length) {
+            throw new IndexOutOfBoundsException();
+        }
+
+        controlPoints[index] = point;
+        rebuildCurve();
     }
 }

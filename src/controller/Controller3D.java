@@ -24,6 +24,7 @@ import view.Panel;
 import view.Toolbar;
 import view.TransformPanel;
 import view.Window;
+import view.CurveControlPanel;
 
 public class Controller3D {
     private final Panel panel;
@@ -183,6 +184,9 @@ public class Controller3D {
         // Create curve control panel
         curveControlPanel = new CurveControlPanel();
         curveControlPanel.setVisible(false);
+
+        curveControlPanel.setOnControlPointChanged(this::drawScene);
+
         window.setCurveControlPanel(curveControlPanel);
 
         // Create toolbar
@@ -347,9 +351,19 @@ public class Controller3D {
 
             toolbar.getCurveControlsButton().setVisible(cubicSelected);
 
-            // If a non-cubic object is selected, close curve controls
-            if (!cubicSelected) {
-                window.hideControlPanels();
+            if (cubicSelected) {
+
+                curveControlPanel.setCurve(
+                        (EditableCubicCurve) selectedSolid
+                );
+
+            } else {
+
+                if (window.isCurveControlPanelActive()) {
+                    window.hideControlPanels();
+                }
+
+                curveControlPanel.setCurve(null);
             }
 
             updateSelectedColor();

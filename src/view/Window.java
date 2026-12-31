@@ -72,6 +72,10 @@ public class Window extends JFrame {
         repaint();
     }
 
+    public boolean isCurveControlPanelActive() {
+        return "curve".equals(activeControlPanel);
+    }
+
     public void showCurveControlPanel() {
         if ("curve".equals(activeControlPanel)) {
             hideControlPanels();
