@@ -121,7 +121,7 @@ public class Controller3D {
         registerTransform(pyramid,
                 -4, 0, 0,
                 0, 0, 0,
-                0.5, 0.5, 0.5
+                1, 1, 1
         );
 
         registerTransform(d20,

@@ -9,10 +9,10 @@ public class CoonsCurve extends Solid {
     public CoonsCurve() {
 
         // Four control points
-        Point3D p1 = new Point3D(-1.5, -1, 0);
+        Point3D p1 = new Point3D(-1.5, -1, -1);
         Point3D p2 = new Point3D(-0.5, 0.2, 0);
         Point3D p3 = new Point3D(0.5, 1.5, 0);
-        Point3D p4 = new Point3D(1.5, -1, 0);
+        Point3D p4 = new Point3D(1.5, -1, 1);
 
         Cubic coons = new Cubic(
                 Cubic.COONS,

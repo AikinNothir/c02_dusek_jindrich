@@ -8,7 +8,7 @@ public class FergusonCurve extends Solid {
     public FergusonCurve() {
 
         // End points of the curve
-        Point3D p1 = new Point3D(-1.5, 0, 0);
+        Point3D p1 = new Point3D(-1.5, 0, 2);
         Point3D p2 = new Point3D(1.5, 0, 0);
 
         // Tangent vectors at the end points

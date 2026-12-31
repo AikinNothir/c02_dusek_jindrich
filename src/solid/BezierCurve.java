@@ -9,10 +9,10 @@ public class BezierCurve extends Solid {
     public BezierCurve() {
 
         // Čtyři řídicí body Bézierovy křivky
-        Point3D p1 = new Point3D(-1.5, 0, 0);
+        Point3D p1 = new Point3D(-1.5, 0, 2);
         Point3D p2 = new Point3D(-0.5, 2, 1.5);
         Point3D p3 = new Point3D(0.5, -2, -1.0);
-        Point3D p4 = new Point3D(1.5, 0, 0);
+        Point3D p4 = new Point3D(1.5, 0, -1);
 
         // Vytvoření kubické Bézierovy křivky
         Cubic bezier = new Cubic(
