@@ -308,59 +308,54 @@ public class Controller3D {
             String selectedObject =
                     (String) toolbar.getObjectSelector().getSelectedItem();
 
-            boolean cubicSelected = isCubicCurveSelected();
-
-            toolbar.getCurveControlsButton().setVisible(cubicSelected);
-
-            if (!cubicSelected) {
-                curveControlPanel.setVisible(false);
-            }
-
+            // Select object
             switch (selectedObject) {
                 case "Cube":
                     selectedSolid = cube;
                     break;
-
                 case "Pyramid":
                     selectedSolid = pyramid;
                     break;
-
                 case "D20":
                     selectedSolid = d20;
                     break;
-
                 case "Torus Knot":
                     selectedSolid = torusKnot;
                     break;
-
                 case "Bezier Curve":
                     selectedSolid = bezierCurve;
                     break;
-
                 case "Coons Curve":
                     selectedSolid = coonsCurve;
                     break;
-
                 case "Ferguson Curve":
                     selectedSolid = fergusonCurve;
                     break;
-
                 case "Butterfly Curve":
                     selectedSolid = butterflyCurve;
                     break;
-
                 case "Conical Spiral":
                     selectedSolid = conicalSpiral;
                     break;
-
                 case "Viviani Curve":
                     selectedSolid = vivianiCurve;
                     break;
             }
 
+            // Check whether selected object is a cubic curve
+            boolean cubicSelected = isCubicCurveSelected();
+
+            toolbar.getCurveControlsButton().setVisible(cubicSelected);
+
+            // If a non-cubic object is selected, close curve controls
+            if (!cubicSelected) {
+                window.hideControlPanels();
+            }
+
             updateSelectedColor();
             updateTransformPanel();
             drawScene();
+
             panel.requestFocusInWindow();
         });
 
@@ -392,13 +387,14 @@ public class Controller3D {
 
         // Transformation panel visibility
         toolbar.getTransformationsButton().addActionListener(e -> {
-            boolean visible = !transformPanel.isVisible();
+            window.showTransformPanel();
+        });
 
-            transformPanel.setVisible(visible);
-
-            // Update layout after showing or hiding the panel
-            SwingUtilities.getWindowAncestor(transformPanel).revalidate();
-            SwingUtilities.getWindowAncestor(transformPanel).repaint();
+        // Curve control panel visibility
+        toolbar.getCurveControlsButton().addActionListener(e -> {
+            if (isCubicCurveSelected()) {
+                window.showCurveControlPanel();
+            }
         });
 
         return toolbar;

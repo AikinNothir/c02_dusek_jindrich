@@ -6,6 +6,10 @@ import java.awt.*;
 public class Window extends JFrame {
 
     private final Panel panel;
+    private final JPanel controlPanelContainer;
+    private final CardLayout controlPanelLayout;
+
+    private String activeControlPanel = null;
 
     public Window(int width, int height) {
         setDefaultCloseOperation(EXIT_ON_CLOSE);
@@ -13,6 +17,14 @@ public class Window extends JFrame {
 
         setLayout(new BorderLayout());
 
+        // Create control panel container
+        controlPanelLayout = new CardLayout();
+        controlPanelContainer = new JPanel(controlPanelLayout);
+        controlPanelContainer.setVisible(false);
+
+        add(controlPanelContainer, BorderLayout.SOUTH);
+
+        // Create main drawing panel
         panel = new Panel(width, height);
         add(panel, BorderLayout.CENTER);
 
@@ -35,13 +47,49 @@ public class Window extends JFrame {
     }
 
     public void setTransformPanel(JPanel transformPanel) {
-        add(transformPanel, BorderLayout.SOUTH);
+        controlPanelContainer.add(transformPanel, "transform");
         revalidate();
         repaint();
     }
 
     public void setCurveControlPanel(JPanel curveControlPanel) {
-        add(curveControlPanel, BorderLayout.SOUTH);
+        controlPanelContainer.add(curveControlPanel, "curve");
+        revalidate();
+        repaint();
+    }
+
+    public void showTransformPanel() {
+        if ("transform".equals(activeControlPanel)) {
+            hideControlPanels();
+            return;
+        }
+
+        controlPanelLayout.show(controlPanelContainer, "transform");
+        controlPanelContainer.setVisible(true);
+        activeControlPanel = "transform";
+
+        revalidate();
+        repaint();
+    }
+
+    public void showCurveControlPanel() {
+        if ("curve".equals(activeControlPanel)) {
+            hideControlPanels();
+            return;
+        }
+
+        controlPanelLayout.show(controlPanelContainer, "curve");
+        controlPanelContainer.setVisible(true);
+        activeControlPanel = "curve";
+
+        revalidate();
+        repaint();
+    }
+
+    public void hideControlPanels() {
+        controlPanelContainer.setVisible(false);
+        activeControlPanel = null;
+
         revalidate();
         repaint();
     }
